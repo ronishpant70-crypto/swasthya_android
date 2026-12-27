@@ -249,7 +249,7 @@ private fun CaloriesScreen() {
     var error by remember { mutableStateOf<String?>(null) }
     var meals by remember {
         val saved = prefs.getString("meals_$todayKey", "")?.takeIf { it.isNotBlank() }
-        mutableStateOf(saved?.split("\n")?.mapNotNull { row ->
+        mutableStateOf<List<Pair<String, Int>>>(saved?.split("\n")?.mapNotNull { row ->
             val parts = row.split("|", limit = 2)
             if (parts.size == 2) parts[0] to (parts[1].toIntOrNull() ?: 0) else null
         } ?: emptyList())
