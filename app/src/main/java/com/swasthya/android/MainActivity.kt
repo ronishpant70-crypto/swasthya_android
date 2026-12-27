@@ -181,20 +181,64 @@ private fun FeatureCard(title: String, description: String, icon: ImageVector, o
 
 @Composable
 private fun BmiScreen() {
-    SimpleToolScreen("BMI calculator", "BMI tools are being prepared.")
+    var height by remember { mutableStateOf("") }
+    var weight by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var bmi by remember { mutableStateOf<Double?>(null) }
+    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ScreenTitle("BMI calculator", "An adult screening estimate based on height and weight.")
+        Card(colors = CardDefaults.cardColors(containerColor = White), shape = RoundedCornerShape(22.dp)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                NumberField("Height", height, "cm") { height = it }
+                NumberField("Weight", weight, "kg") { weight = it }
+                error?.let { Text(it, color = Color(0xFFB3261E), style = MaterialTheme.typography.bodySmall) }
+                Button(
+                    onClick = {
+                        val h = height.toDoubleOrNull()
+                        val w = weight.toDoubleOrNull()
+                        if (h == null || w == null || h !in 80.0..250.0 || w !in 20.0..350.0) {
+                            error = "Enter a height from 80–250 cm and weight from 20–350 kg."
+                            bmi = null
+                        } else {
+                            bmi = w / ((h / 100.0) * (h / 100.0))
+                            error = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Forest),
+                ) { Text("Calculate BMI") }
+            }
+        }
+        bmi?.let { result ->
+            val category = when {
+                result < 18.5 -> "Below healthy range"
+                result < 25.0 -> "Healthy range"
+                result < 30.0 -> "Above healthy range"
+                else -> "High BMI range"
+            }
+            val h = (height.toDoubleOrNull() ?: 0.0) / 100.0
+            val minWeight = 18.5 * h * h
+            val maxWeight = 24.9 * h * h
+            Card(colors = CardDefaults.cardColors(containerColor = Mint), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("YOUR RESULT", color = Forest, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(String.format("%.1f", result), color = Ink, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                    Text(category, color = ForestDark, fontWeight = FontWeight.SemiBold)
+                    Text("Healthy weight range at your height: ${String.format("%.1f", minWeight)}–${String.format("%.1f", maxWeight)} kg", color = Ink)
+                    Text("BMI is a screening measure and does not assess body composition. For adults only.", color = Muted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        Text("BMI = weight (kg) ÷ height (m)²", color = Muted, style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 @Composable
 private fun CaloriesScreen() {
-    SimpleToolScreen("Calorie tracker", "Your daily food log is coming soon.")
-}
-
-@Composable
-private fun SimpleToolScreen(title: String, subtitle: String) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenTitle(title, subtitle)
+        ScreenTitle("Calorie tracker", "Your daily food log is coming soon.")
         Card(colors = CardDefaults.cardColors(containerColor = White), shape = RoundedCornerShape(22.dp)) {
-            Text("Swasthya helps you build a clear picture of your everyday wellbeing.", Modifier.padding(20.dp), color = Ink)
+            Text("Track your food and daily calorie goal here.", Modifier.padding(20.dp), color = Ink)
         }
     }
 }
