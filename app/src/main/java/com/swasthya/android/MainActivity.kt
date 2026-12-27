@@ -1,0 +1,221 @@
+package com.swasthya.android
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+
+private val Forest = Color(0xFF087E68)
+private val ForestDark = Color(0xFF075B4F)
+private val Mint = Color(0xFFE5F5EF)
+private val Ink = Color(0xFF17332D)
+private val Muted = Color(0xFF73847E)
+private val Canvas = Color(0xFFF6F8F5)
+private val White = Color.White
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                Surface(Modifier.fillMaxSize(), color = Canvas) {
+                    SwasthyaApp()
+                }
+            }
+        }
+    }
+}
+
+private enum class Destination(val label: String, val icon: ImageVector) {
+    Home("Home", Icons.Default.Dashboard),
+    Bmi("BMI", Icons.Default.MonitorWeight),
+    Calories("Calories", Icons.Default.LocalFireDepartment),
+}
+
+@Composable
+private fun SwasthyaApp() {
+    var selected by remember { mutableStateOf(Destination.Home) }
+    Scaffold(
+        containerColor = Canvas,
+        topBar = { AppHeader() },
+        bottomBar = {
+            NavigationBar(containerColor = White) {
+                Destination.entries.forEach { destination ->
+                    NavigationBarItem(
+                        selected = selected == destination,
+                        onClick = { selected = destination },
+                        icon = { Icon(destination.icon, contentDescription = null) },
+                        label = { Text(destination.label) },
+                        colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                            selectedIconColor = Forest,
+                            selectedTextColor = Forest,
+                            indicatorColor = Mint,
+                        ),
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
+            when (selected) {
+                Destination.Home -> HomeScreen(
+                    openBmi = { selected = Destination.Bmi },
+                    openCalories = { selected = Destination.Calories },
+                )
+                Destination.Bmi -> BmiScreen()
+                Destination.Calories -> CaloriesScreen()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppHeader() {
+    TopAppBar(
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(38.dp).background(Mint, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = Forest) }
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text("swasthya", fontWeight = FontWeight.Bold, color = Ink)
+                    Text("your everyday wellness", color = Muted, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Canvas),
+    )
+}
+
+@Composable
+private fun HomeScreen(openBmi: () -> Unit, openCalories: () -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Text("A little better,\none day at a time.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Ink)
+        Text("Simple tools to understand your health and build steady habits.", color = Muted)
+        Card(colors = CardDefaults.cardColors(containerColor = ForestDark), shape = RoundedCornerShape(24.dp)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("YOUR WELLNESS SPACE", color = Color(0xFFBEE8D7), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text("Small steps add up.", color = White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Check your BMI or keep a simple daily calorie log.", color = Color(0xFFE1F1EA))
+                Button(onClick = openBmi, colors = ButtonDefaults.buttonColors(containerColor = White, contentColor = ForestDark)) {
+                    Text("Get started")
+                }
+            }
+        }
+        Text("Your tools", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink)
+        FeatureCard("BMI calculator", "See your BMI category and healthy weight range.", Icons.Default.MonitorWeight, openBmi)
+        FeatureCard("Calorie tracker", "Set a daily goal and add what you eat.", Icons.Default.LocalFireDepartment, openCalories)
+        Text("Swasthya provides general estimates, not a medical diagnosis.", color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 12.dp))
+    }
+}
+
+@Composable
+private fun FeatureCard(title: String, description: String, icon: ImageVector, onClick: () -> Unit) {
+    Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = White), shape = RoundedCornerShape(20.dp)) {
+        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).background(Mint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = Forest)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Ink, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                Text(description, color = Muted, style = MaterialTheme.typography.bodySmall)
+            }
+            Text("›", color = Forest, style = MaterialTheme.typography.headlineSmall)
+        }
+    }
+}
+
+@Composable
+private fun BmiScreen() {
+    SimpleToolScreen("BMI calculator", "BMI tools are being prepared.")
+}
+
+@Composable
+private fun CaloriesScreen() {
+    SimpleToolScreen("Calorie tracker", "Your daily food log is coming soon.")
+}
+
+@Composable
+private fun SimpleToolScreen(title: String, subtitle: String) {
+    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ScreenTitle(title, subtitle)
+        Card(colors = CardDefaults.cardColors(containerColor = White), shape = RoundedCornerShape(22.dp)) {
+            Text("Swasthya helps you build a clear picture of your everyday wellbeing.", Modifier.padding(20.dp), color = Ink)
+        }
+    }
+}
+
+@Composable
+private fun NumberField(label: String, value: String, suffix: String, onValueChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        suffix = { Text(suffix, color = Muted) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+    )
+}
+
+@Composable
+private fun ScreenTitle(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(title, color = Ink, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Muted)
+    }
+}

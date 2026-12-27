@@ -1,0 +1,6 @@
+# Local Android Studio and Gradle state
+.gradle/
+.idea/
+local.properties
+**/build/
+.DS_Store
