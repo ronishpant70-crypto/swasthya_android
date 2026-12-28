@@ -1,4 +1,4 @@
-package com.swasthya.android
+package com.example.swasthya.view
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -52,6 +52,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.swasthya.viewmodel.AuthViewModel
+import com.example.swasthya.ui.theme.SwasthyaTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -59,19 +61,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val Forest = Color(0xFF087E68)
-private val ForestDark = Color(0xFF075B4F)
-private val Mint = Color(0xFFE5F5EF)
-private val Ink = Color(0xFF17332D)
-private val Muted = Color(0xFF73847E)
-private val Canvas = Color(0xFFF6F8F5)
-private val White = Color.White
+import com.example.swasthya.ui.theme.Canvas
+import com.example.swasthya.ui.theme.Forest
+import com.example.swasthya.ui.theme.ForestDark
+import com.example.swasthya.ui.theme.Ink
+import com.example.swasthya.ui.theme.Mint
+import com.example.swasthya.ui.theme.Muted
+import com.example.swasthya.ui.theme.White
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SwasthyaTheme {
                 Surface(Modifier.fillMaxSize(), color = Canvas) {
                     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(applicationContext))
                     SwasthyaApp(authViewModel)

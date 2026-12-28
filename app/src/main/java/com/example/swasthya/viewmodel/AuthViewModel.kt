@@ -1,61 +1,18 @@
-package com.swasthya.android
+package com.example.swasthya.viewmodel
 
 import android.content.Context
-import android.util.Base64
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import java.security.MessageDigest
-import java.security.SecureRandom
-
-private class LocalAccountRepository(context: Context) {
-    private val prefs = context.getSharedPreferences("swasthya_accounts", Context.MODE_PRIVATE)
-
-    fun signedInEmail(): String? = prefs.getString("signed_in_email", null)
-
-    fun register(name: String, email: String, password: String): Boolean {
-        val key = accountKey(email)
-        if (prefs.contains("$key.salt")) return false
-        val salt = ByteArray(16).also(SecureRandom()::nextBytes)
-        prefs.edit()
-            .putString("$key.name", name)
-            .putString("$key.salt", Base64.encodeToString(salt, Base64.NO_WRAP))
-            .putString("$key.hash", passwordHash(password, salt))
-            .putString("signed_in_email", email)
-            .apply()
-        return true
-    }
-
-    fun login(email: String, password: String): Boolean {
-        val key = accountKey(email)
-        val saltText = prefs.getString("$key.salt", null) ?: return false
-        val expected = prefs.getString("$key.hash", null) ?: return false
-        val salt = Base64.decode(saltText, Base64.NO_WRAP)
-        if (passwordHash(password, salt) != expected) return false
-        prefs.edit().putString("signed_in_email", email).apply()
-        return true
-    }
-
-    fun logout() { prefs.edit().remove("signed_in_email").apply() }
-
-    fun displayName(): String? = signedInEmail()?.let { prefs.getString("${accountKey(it)}.name", null) }
-
-    private fun accountKey(email: String) = "account.${email.lowercase().hashCode()}"
-
-    private fun passwordHash(password: String, salt: ByteArray): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        digest.update(salt)
-        return Base64.encodeToString(digest.digest(password.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
-    }
-}
+import com.example.swasthya.repository.LocalAuthRepository
 
 class AuthViewModel(context: Context) : ViewModel() {
-    private val accounts = LocalAccountRepository(context.applicationContext)
+    private val accounts = LocalAuthRepository(context.applicationContext)
     var isAuthenticated by mutableStateOf(accounts.signedInEmail() != null)
         private set
-    var displayName by mutableStateOf(accounts.displayName().orEmpty())
+    var displayName by mutableStateOf(accounts.currentUser()?.displayName.orEmpty())
         private set
     var name by mutableStateOf("")
         private set
@@ -98,7 +55,7 @@ class AuthViewModel(context: Context) : ViewModel() {
             message = "Email or password is incorrect."
             return
         } else {
-            displayName = accounts.displayName().orEmpty()
+            displayName = accounts.currentUser()?.displayName.orEmpty()
         }
         isAuthenticated = true
         message = null

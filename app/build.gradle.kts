@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.swasthya.android"
+    namespace = "com.example.swasthya"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.swasthya.android"
+        applicationId = "com.example.swasthya"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
