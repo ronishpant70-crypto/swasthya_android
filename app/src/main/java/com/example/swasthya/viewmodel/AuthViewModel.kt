@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.swasthya.repository.UserRepoImpl
+import com.example.swasthya.utils.AuthValidation
 
 class AuthViewModel(context: Context) : ViewModel() {
     private val accounts = UserRepoImpl(context.applicationContext)
@@ -35,11 +36,11 @@ class AuthViewModel(context: Context) : ViewModel() {
 
     fun submit() {
         val normalizedEmail = email.trim().lowercase()
-        if (!normalizedEmail.matches(Regex("^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$", RegexOption.IGNORE_CASE))) {
+        if (!AuthValidation.validEmail(normalizedEmail)) {
             message = "Enter a valid email address."
             return
         }
-        if (password.length < 8) {
+        if (!AuthValidation.validPassword(password)) {
             message = "Use a password with at least 8 characters."
             return
         }
