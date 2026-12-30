@@ -13,11 +13,12 @@ Swasthya is a Kotlin and Jetpack Compose Android companion to the BMI and weight
 
 App source lives under `app/src/main/java/com/example/swasthya`:
 
-- `model` contains account data models
-- `repository` handles local account storage and authentication
-- `viewmodel` holds authentication state and validation
-- `view` contains the Compose screens and activity
+- `model` contains account, BMI result, and calorie log models
+- `repository` contains repository contracts and local implementations
+- `viewmodel` holds authentication, BMI, and calorie screen state
+- `view` contains separate login, registration, dashboard, home, BMI, and calorie screens
 - `ui/theme` defines the Swasthya colors, typography, and Material theme
+- `utils` contains reusable input validation
 
 The account flow is a local prototype and does not sync with a remote service.
 
