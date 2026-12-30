@@ -6,11 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.example.swasthya.repository.LocalAuthRepository
+import com.example.swasthya.repository.UserRepoImpl
 
 class AuthViewModel(context: Context) : ViewModel() {
-    private val accounts = LocalAuthRepository(context.applicationContext)
-    var isAuthenticated by mutableStateOf(accounts.signedInEmail() != null)
+    private val accounts = UserRepoImpl(context.applicationContext)
+    var isAuthenticated by mutableStateOf(accounts.currentEmail() != null)
         private set
     var displayName by mutableStateOf(accounts.currentUser()?.displayName.orEmpty())
         private set

@@ -6,18 +6,10 @@ import com.example.swasthya.model.UserModel
 import java.security.MessageDigest
 import java.security.SecureRandom
 
-interface AuthRepository {
-    fun signedInEmail(): String?
-    fun currentUser(): UserModel?
-    fun register(name: String, email: String, password: String): Boolean
-    fun login(email: String, password: String): Boolean
-    fun logout()
-}
-
-class LocalAuthRepository(context: Context) : AuthRepository {
+class UserRepoImpl(context: Context) : UserRepo {
     private val prefs = context.getSharedPreferences("swasthya_accounts", Context.MODE_PRIVATE)
 
-    override fun signedInEmail(): String? = prefs.getString("signed_in_email", null)
+    override fun currentEmail(): String? = prefs.getString("signed_in_email", null)
 
     override fun register(name: String, email: String, password: String): Boolean {
         val key = accountKey(email)
@@ -44,7 +36,7 @@ class LocalAuthRepository(context: Context) : AuthRepository {
 
     override fun logout() { prefs.edit().remove("signed_in_email").apply() }
 
-    override fun currentUser(): UserModel? = signedInEmail()?.let { email ->
+    override fun currentUser(): UserModel? = currentEmail()?.let { email ->
         prefs.getString("${accountKey(email)}.name", null)?.let { name -> UserModel(email, name) }
     }
 
