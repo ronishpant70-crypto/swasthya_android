@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.swasthya.repository.UserRepoImpl
 import com.example.swasthya.utils.AuthValidation
 
-class AuthViewModel(context: Context) : ViewModel() {
+class UserViewModel(context: Context) : ViewModel() {
     private val accounts = UserRepoImpl(context.applicationContext)
     var isAuthenticated by mutableStateOf(accounts.currentEmail() != null)
         private set
@@ -77,8 +77,8 @@ class AuthViewModel(context: Context) : ViewModel() {
         fun factory(context: Context): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                require(modelClass.isAssignableFrom(AuthViewModel::class.java))
-                return AuthViewModel(context) as T
+                require(modelClass.isAssignableFrom(UserViewModel::class.java))
+                return UserViewModel(context) as T
             }
         }
     }

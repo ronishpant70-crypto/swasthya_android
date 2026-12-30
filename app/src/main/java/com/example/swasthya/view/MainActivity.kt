@@ -52,7 +52,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.swasthya.viewmodel.AuthViewModel
+import com.example.swasthya.viewmodel.UserViewModel
 import com.example.swasthya.ui.theme.SwasthyaTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SwasthyaTheme {
                 Surface(Modifier.fillMaxSize(), color = Canvas) {
-                    val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(applicationContext))
+                    val authViewModel: UserViewModel = viewModel(factory = UserViewModel.factory(applicationContext))
                     SwasthyaApp(authViewModel)
                 }
             }
@@ -90,7 +90,7 @@ private enum class Destination(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-private fun AuthScreen(auth: AuthViewModel) {
+private fun AuthScreen(auth: UserViewModel) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 36.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -152,7 +152,7 @@ private fun AuthScreen(auth: AuthViewModel) {
 }
 
 @Composable
-private fun SwasthyaApp(auth: AuthViewModel) {
+private fun SwasthyaApp(auth: UserViewModel) {
     if (!auth.isAuthenticated) {
         AuthScreen(auth)
         return
