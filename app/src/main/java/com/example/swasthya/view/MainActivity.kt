@@ -90,71 +90,13 @@ private enum class Destination(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-private fun AuthScreen(auth: UserViewModel) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 36.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.size(66.dp).background(Mint, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = Forest, modifier = Modifier.size(32.dp))
-        }
-        Text("swasthya", color = Ink, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Your everyday wellness", color = Muted)
-        Spacer(Modifier.height(4.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = White), shape = RoundedCornerShape(24.dp)) {
-            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(if (auth.isRegisterMode) "Create your account" else "Welcome back", color = Ink, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(if (auth.isRegisterMode) "Start your Swasthya wellness space." else "Sign in to continue to your wellness space.", color = Muted)
-                if (auth.isRegisterMode) {
-                    OutlinedTextField(value = auth.name, onValueChange = auth::updateName, label = { Text("Full name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                }
-                OutlinedTextField(
-                    value = auth.email,
-                    onValueChange = auth::updateEmail,
-                    label = { Text("Email") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                )
-                OutlinedTextField(
-                    value = auth.password,
-                    onValueChange = auth::updatePassword,
-                    label = { Text("Password") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                )
-                if (auth.isRegisterMode) {
-                    OutlinedTextField(
-                        value = auth.confirmPassword,
-                        onValueChange = auth::updateConfirmPassword,
-                        label = { Text("Confirm password") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    )
-                }
-                auth.message?.let { Text(it, color = Color(0xFFB3261E), style = MaterialTheme.typography.bodySmall) }
-                Button(onClick = auth::submit, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Forest)) {
-                    Text(if (auth.isRegisterMode) "Create account" else "Sign in")
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (auth.isRegisterMode) "Already registered?" else "New to Swasthya?", color = Muted)
-                    TextButton(onClick = auth::toggleMode) { Text(if (auth.isRegisterMode) "Sign in" else "Create account", color = Forest) }
-                }
-            }
-        }
-        Text("Your account is stored on this device for this demo.", color = Muted, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
 private fun SwasthyaApp(auth: UserViewModel) {
     if (!auth.isAuthenticated) {
-        AuthScreen(auth)
+        if (auth.isRegisterMode) {
+            RegistrationScreen(auth, openLogin = auth::toggleMode)
+        } else {
+            LoginScreen(auth, openRegistration = auth::toggleMode)
+        }
         return
     }
     var selected by remember { mutableStateOf(Destination.Home) }
